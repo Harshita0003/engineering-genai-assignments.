@@ -20,6 +20,9 @@ PAIR_TEXT_FILES = {
     "harshita-pair1": ("paper1.txt", "paper2.txt"),
     "harshita-pair2": ("paper3.txt", "paper4.txt"),
     "harshita-pair3": ("paper5.txt", "paper6.txt"),
+    "lastname-pair1": ("paper1.txt", "paper2.txt"),
+    "lastname-pair2": ("paper3.txt", "paper4.txt"),
+    "lastname-pair3": ("paper5.txt", "paper6.txt"),
 }
 
 CONFLICT_TYPES = {
@@ -34,7 +37,7 @@ TYPE_LIST = "\n".join(f"- {k}: {v}" for k, v in CONFLICT_TYPES.items())
 
 OUTPUT_SPEC = """Return only a JSON object with these keys:
 - "conflicting_claim": the main claim on which the papers disagree (one sentence)
-- "conflicting_type": exactly one of the category names above
+- "conflict_type": exactly one of the category names above
 - "explanation": two to four sentences explaining the disagreement"""
 
 ZERO_SHOT = f"""You are given the abstracts of two scientific papers, Paper A and Paper B, that study the same question.
@@ -59,7 +62,7 @@ Conflict categories:
 {TYPE_LIST}
 
 Return only a JSON object with the keys "paper_a_claim", "paper_b_claim", "differences" (a list of 4 strings),
-"conflicting_claim", "conflicting_type" (exactly one category name) and "explanation" (two to four sentences).
+"conflicting_claim", "conflict_type" (exactly one category name) and "explanation" (two to four sentences).
 
 Worked example (invented, for format only):
 Paper A: "Our new optimizer X reaches 2% higher accuracy than SGD on image benchmark Y."
@@ -75,20 +78,37 @@ Answer:
 STRATEGIES = {"zero_shot": ZERO_SHOT, "structured_one_shot": STRUCTURED_ONE_SHOT}
 
 
-def load_abstracts(pair_id):
-    file_a, file_b = PAIR_TEXT_FILES[pair_id]
+def normalize_type(value):
+    return re.sub(r"[^a-z]+", "_", str(value).lower()).strip("_")
+
+
+def strip_fences(text):
+    cleaned = text.strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
+
+def load_abstracts(pair_id, fallback_index=None):
+    files = PAIR_TEXT_FILES.get(pair_id)
+    if not files and fallback_index is not None:
+        idx = fallback_index * 2
+        files = (f"paper{idx + 1}.txt", f"paper{idx + 2}.txt")
+    if not files:
+        raise KeyError(f"No text file mapping found for pair_id: {pair_id}")
+    file_a, file_b = files
     abs_a = (DATA_DIR / file_a).read_text(encoding="utf-8").strip()
     abs_b = (DATA_DIR / file_b).read_text(encoding="utf-8").strip()
     return abs_a, abs_b
 
 
-def build_messages(strategy, pair):
-    pid = pair["pair_id"]
-    abs_a, abs_b = load_abstracts(pid)
-    label_a = pair.get("paper_a", {}).get("title", "Paper A")
-    label_b = pair.get("paper_b", {}).get("title", "Paper B")
-
-    user = f"Paper A ({label_a}):\nAbstract: {abs_a}\n\nPaper B ({label_b}):\nAbstract: {abs_b}"
+def build_messages(strategy, pair_id, pair, fallback_index=None):
+    abs_a, abs_b = load_abstracts(pair_id, fallback_index=fallback_index)
+    a = pair.get("paper_a") if isinstance(pair.get("paper_a"), dict) else {}
+    b = pair.get("paper_b") if isinstance(pair.get("paper_b"), dict) else {}
+    label_a = f"{a.get('title', 'Paper A')} ({a['year']})" if a.get("year") else a.get("title", "Paper A")
+    label_b = f"{b.get('title', 'Paper B')} ({b['year']})" if b.get("year") else b.get("title", "Paper B")
+    user = f"Paper A: {label_a}\nAbstract: {abs_a}\n\nPaper B: {label_b}\nAbstract: {abs_b}"
     return [
         {"role": "system", "content": STRATEGIES[strategy]},
         {"role": "user", "content": user},
@@ -115,23 +135,26 @@ def call_llm(messages):
     )
     try:
         with urllib.request.urlopen(req, timeout=180) as r:
-            return json.loads(r.read())["choices"][0]["message"]["content"]
+            return json.loads(r.read().decode("utf-8"))["choices"][0]["message"]["content"]
     except urllib.error.HTTPError as e:
         raise SystemExit(f"LLM API error {e.code}: {e.read().decode(errors='replace')[:500]}")
 
 
-def parse_output(text):
-    match = re.search(r"\{.*\}", text, re.S)
-    if not match:
-        raise ValueError("no JSON object in model output")
-    out = json.loads(match.group(0))
-    if "conflicting_type" not in out and "conflict_type" in out:
-        out["conflicting_type"] = out.pop("conflicting_type")
-    missing = {"conflicting_claim", "conflicting_type", "explanation"} - out.keys()
+def parse_output(text, strategy=None):
+    cleaned = strip_fences(text)
+    out = json.loads(cleaned)
+    if not isinstance(out, dict):
+        raise ValueError("model output is not a JSON object")
+    if "conflict_type" not in out and "conflicting_type" in out:
+        out["conflict_type"] = out.pop("conflicting_type")
+    required = {"conflicting_claim", "conflict_type", "explanation"}
+    if strategy == "structured_one_shot":
+        required |= {"paper_a_claim", "paper_b_claim", "differences"}
+    missing = required - out.keys()
     if missing:
         raise ValueError(f"missing keys: {sorted(missing)}")
-    out["conflicting_type"] = re.sub(r"[^a-z]+", "_", str(out["conflicting_type"]).lower()).strip("_")
-    out["valid_type"] = out["conflicting_type"] in CONFLICT_TYPES
+    out["conflict_type"] = normalize_type(out["conflict_type"])
+    out["valid_type"] = out["conflict_type"] in CONFLICT_TYPES
     return out
 
 
@@ -141,32 +164,37 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print the prompts instead of calling the LLM")
     args = ap.parse_args()
 
-    pairs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(GOLD_DIR.glob("harshita-pair*.json"))]
-    OUT_DIR.mkdir(exist_ok=True)
+    gold_paths = sorted(GOLD_DIR.glob("*.json"))
+    if not gold_paths:
+        raise SystemExit(f"No gold JSON files found in {GOLD_DIR}")
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     rows = []
     model_name = os.environ.get("LLM_MODEL", "qwen2.5:7b")
 
-    for pair in pairs:
-        pid = pair["pair_id"]
-        gold_type = pair.get("conflicting_type") or pair.get("conflict_type", "UNKNOWN")
+    for idx, path in enumerate(gold_paths):
+        pair = json.loads(path.read_text(encoding="utf-8"))
+        pid = pair.get("pair_id") or path.stem
+        raw_gold = pair.get("conflict_type") or pair.get("conflicting_type") or "UNKNOWN"
+        gold_type = normalize_type(raw_gold) if raw_gold != "UNKNOWN" else "UNKNOWN"
         for strategy in args.strategies:
-            messages = build_messages(strategy, pair)
+            messages = build_messages(strategy, pid, pair, fallback_index=idx)
             if args.dry_run:
                 print(f"===== {pid} / {strategy}\n{messages[0]['content']}\n---\n{messages[1]['content']}\n")
                 continue
             raw = call_llm(messages)
             try:
-                out = parse_output(raw)
-            except ValueError as e:
+                out = parse_output(raw, strategy=strategy)
+            except (ValueError, json.JSONDecodeError) as e:
                 out = {"error": str(e), "raw": raw}
             record = {"pair_id": pid, "strategy": strategy, "model": model_name, "output": out}
             (OUT_DIR / f"{pid}__{strategy}.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
-            rows.append((pid, strategy, gold_type, out.get("conflicting_type", "ERROR")))
+            rows.append((pid, strategy, gold_type, out.get("conflict_type", "ERROR")))
 
     if rows:
-        print(f"{'pair':<16} {'strategy':<20} {'gold type':<28} {'model type':<28} match")
+        print(f"{'pair':<18} {'strategy':<20} {'gold type':<30} {'model type':<30} match")
         for pid, s, gold, pred in rows:
-            print(f"{pid:<16} {s:<20} {gold:<28} {pred:<28} {'yes' if gold == pred else 'no'}")
+            print(f"{pid:<18} {s:<20} {gold:<30} {pred:<30} {'yes' if gold == pred else 'no'}")
 
 
 if __name__ == "__main__":
