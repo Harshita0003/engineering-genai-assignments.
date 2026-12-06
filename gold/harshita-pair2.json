@@ -1,0 +1,21 @@
+{
+  "pair_id": "lastname-pair2",
+  "domain": "computer science",
+  "paper_a": {
+    "title": "Cambrian-1: A Fully Open, Vision-Centric Exploration of Multimodal LLMs",
+    "authors": "Shengbang Tong, Ellis Brown, Penghao Wu, Sanghyun Woo, Manoj Middepogu, Sai Charitha Akula, Jihan Yang, Shusheng Yang, Adithya Iyer, Xichen Pan, Ziteng Wang, Rob Fergus, Yann LeCun, Saining Xie",
+    "year": 2024,
+    "doi_or_url": "https://arxiv.org/abs/2406.16860"
+  },
+  "paper_b": {
+    "title": "Benchmark Designers Should “Train on the Test Set” to Expose Exploitable Non-Visual Shortcuts",
+    "authors": "Ellis Brown, Jihan Yang, Shusheng Yang, Rob Fergus, Saining Xie",
+    "year": 2025,
+    "doi_or_url": "https://arxiv.org/abs/2511.04655"
+  },
+  "conflicting_claim": "Whether vision-centric multimodal benchmark scores reliably measure genuine visual grounding rather than exploitable non-visual or test-set shortcuts",
+  "conflict_type": "definition / scope mismatch",
+  "evidence_a": "Abstract: Introduces CV-Bench as a new vision-centric benchmark designed to consolidate and evaluate genuine visual grounding and multimodal capabilities.",
+  "evidence_b": "Abstract: Shows that text-only Test-set Stress-Test (TsT) auditing on CV-Bench achieves 13.1 points above the model's zero-shot blind score by exploiting non-visual test-set regularities rather than visual inputs.",
+  "explanation": "Paper A introduces CV-Bench to measure true vision-centric reasoning in multimodal LLMs. Paper B demonstrates a measurement and scope mismatch, showing that models can exploit non-visual test-set patterns on CV-Bench (+13.1 points over zero-shot blind performance) without looking at the image."
+}
