@@ -1,0 +1,21 @@
+{
+  "pair_id": "lastname-pair3",
+  "domain": "physics / quantum chemistry",
+  "paper_a": {
+    "title": "Comment on “Efficient implementation of the superposition of atomic potentials initial guess for electronic structure calculations in Gaussian basis sets”",
+    "authors": "Kshitijkumar A. Surjuse, Zhihao Deng, Andrey Asadchev, Edward F. Valeev",
+    "year": 2026,
+    "doi_or_url": "https://arxiv.org/abs/2603.16989"
+  },
+  "paper_b": {
+    "title": "Reply to Comment on “Efficient implementation of the superposition of atomic potentials initial guess for electronic structure calculations in Gaussian basis sets”",
+    "authors": "Susi Lehtola, Lucas Visscher, Eberhard Engel",
+    "year": 2026,
+    "doi_or_url": "https://arxiv.org/abs/2609.25160"
+  },
+  "conflicting_claim": "Whether the Gaussian-fitted Superposition-of-Atomic-Potentials (SAP) matrix should be implemented via dedicated one-electron nuclear attraction integral routines rather than two-electron integral machinery",
+  "conflict_type": "methodological_disagreement",
+  "evidence_a": "Opening section and Eq. (11) (pp. 2-6): Argues that the SAP matrix can be evaluated as a trivial modification of the Boys or Rys routes for one-electron nuclear attraction integrals without explicit two-electron integrals, reducing numerical roundoff error and avoiding thermodynamic-limit divergence.",
+  "evidence_b": "Abstract and Main Text (pp. 1-2): Replies that the original two-electron integral suggestion was motivated by cross-code portability rather than opposing a dedicated one-electron route, notes both reduce to the same three-Gaussian overlap kernel, and emphasizes that one-electron SAP initialization cost is negligible compared to a single Fock matrix build.",
+  "explanation": "Paper A critiques implementing the Gaussian-fitted SAP matrix through two-electron integral routines, advocating a dedicated one-electron nuclear attraction modification for lower roundoff error and 2-5x speedups. Paper B clarifies that their two-electron formulation was intended for software portability, that both routes share the same underlying kernel, and that initialization speedup is practically negligible in SCF workflows."
+}
