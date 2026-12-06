@@ -1,0 +1,19 @@
+{
+  "pair_id": "harshita-pair1",
+  "strategy": "structured_one_shot",
+  "model": "qwen2.5:7b",
+  "output": {
+    "paper_a_claim": "TabArena reveals systematic benchmarking patterns across tabular models, showing strong performance from neural networks and ensembling under larger time budgets, high efficiency of gradient-boosted trees, and advantages for tabular foundation models on smaller datasets.",
+    "paper_b_claim": "Statistical testing with false discovery control and leave-one-dataset-out validation across the 51 TabArena datasets shows that model-agnostic dataset meta-features do not robustly explain or meaningfully predict model-family performance gaps over a simple baseline.",
+    "differences": [
+      "Paper A reports broad aggregate trends across tabular model families (such as ensembling and neural network gains under larger time budgets), whereas Paper B tests whether dataset meta-features explain or predict those differences out-of-sample.",
+      "Paper A highlights favorable regimes for specific model types (like efficiency of gradient-boosted trees and foundation-model strength on smaller datasets), whereas Paper B finds strong dataset-to-dataset heterogeneity that limits general rules.",
+      "Paper A focuses on benchmark-level performance and model-family comparisons, whereas Paper B applies strict false discovery control and leave-one-dataset-out validation across 51 datasets.",
+      "Paper A presents positive benchmark findings across model families, whereas Paper B shows that meta-feature approaches fail to provide meaningful predictive gains over a simple baseline."
+    ],
+    "conflicting_claim": "Whether dataset meta-features and aggregate benchmark patterns reliably explain or predict performance gaps across tabular datasets",
+    "conflicting_type": "methodological_disagreement",
+    "explanation": "Paper A emphasizes broad benchmark-level performance patterns across tabular model families, while Paper B shows methodologically that global dataset meta-features fail strict false-discovery control and leave-one-dataset-out prediction due to high dataset heterogeneity.",
+    "valid_type": true
+  }
+}
