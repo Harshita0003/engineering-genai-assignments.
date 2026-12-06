@@ -1,0 +1,19 @@
+{
+  "pair_id": "harshita-pair2",
+  "strategy": "structured_one_shot",
+  "model": "qwen2.5:7b",
+  "output": {
+    "paper_a_claim": "Cambrian-1 introduces a vision-centric multimodal LLM family, evaluates over 20 vision encoders via visual instruction tuning, proposes the Spatial Vision Aggregator (SVA) connector, and introduces CV-Bench to assess visual grounding and multimodal capabilities.",
+    "paper_b_claim": "Text-only Test-set Stress-Test (TsT) auditing and Iterative Bias Pruning (IBP) reveal that models can exploit non-visual test-set regularities and shortcuts on vision-centric benchmarks—achieving +13.1 points above zero-shot blind performance on CV-Bench and +17.9 points on VSI-Bench—motivating VSI-Bench-Debiased.",
+    "differences": [
+      "Paper A builds and evaluates vision-centric MLLM architectures and CV-Bench as a benchmark for multimodal capability, whereas Paper B audits benchmarks for non-visual shortcuts using text-only cross-validation.",
+      "Paper A focuses on vision encoder selection, visual instruction tuning, and SVA token reduction, whereas Paper B isolates dataset and test-set regularities that work without visual input.",
+      "Paper A treats high benchmark performance as evidence of visual grounding and multimodal progress, whereas Paper B shows that non-visual cues can drive large score gains even when images are not relied upon.",
+      "Paper A introduces CV-Bench to evaluate visual grounding, whereas Paper B demonstrates benchmark bias through TsT and IBP and introduces VSI-Bench-Debiased to mitigate shortcut exploitation."
+    ],
+    "conflicting_claim": "Whether scores on vision-centric multimodal benchmarks reliably reflect genuine visual grounding rather than exploitable non-visual or test-set shortcuts",
+    "conflicting_type": "definition / scope mismatch",
+    "explanation": "Paper A frames CV-Bench as a vision-centric benchmark for evaluating visual representations and multimodal grounding, whereas Paper B shows a measurement scope mismatch where text-only models can leverage test-set regularities on CV-Bench without visual input.",
+    "valid_type": true
+  }
+}
