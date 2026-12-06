@@ -1,0 +1,21 @@
+{
+  "pair_id": "lastname-pair1",
+  "domain": "computer science / machine learning",
+  "paper_a": {
+    "title": "TabArena: A Living Benchmark for Machine Learning on Tabular Data",
+    "authors": "Nick Erickson, Lennart Purucker, Andrej Tschalzev, et al.",
+    "year": 2025,
+    "doi_or_url": "https://arxiv.org/abs/2506.16791"
+  },
+  "paper_b": {
+    "title": "Explaining Tabular Foundation Model Differences Through Meta-Features",
+    "authors": "Authors of arXiv:2605.28418",
+    "year": 2026,
+    "doi_or_url": "https://arxiv.org/abs/2605.28418"
+  },
+  "conflicting_claim": "Whether model-family benchmarking patterns and dataset meta-features reliably explain or predict performance gaps across tabular datasets",
+  "conflict_type": "methodological_disagreement",
+  "evidence_a": "Abstract: Shows broad benchmarking patterns across tabular models, including strong performance from ensembling and neural networks under larger time budgets, strong efficiency of gradient-boosted trees, and advantages for foundation models on smaller datasets.",
+  "evidence_b": "Abstract: Evaluates dataset meta-features on the TabArena benchmark and finds that after false discovery control and leave-one-dataset-out testing, global meta-feature approaches do not robustly explain or meaningfully improve held-out prediction over a simple baseline.",
+  "explanation": "Paper A highlights broad model-family trends and ensembling gains on TabArena, whereas Paper B tests whether dataset meta-features explain or predict those performance gaps out-of-sample and finds high dataset heterogeneity with limited generalization."
+}
